@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Calendar } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 
@@ -23,7 +23,7 @@ const BlogPage = () => {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-6 py-16 max-w-4xl">
         <button
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/portfolio")}
           className="flex items-center gap-2 text-muted-foreground hover:text-foreground mb-8 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" /> Back to portfolio
@@ -69,7 +69,7 @@ const BlogPage = () => {
 // Blog post detail page
 export const BlogPostPage = () => {
   const navigate = useNavigate();
-  const slug = window.location.pathname.split("/blog/")[1];
+  const { slug } = useParams<{ slug: string }>();
 
   const { data: post, isLoading } = useQuery({
     queryKey: ["blog-post", slug],

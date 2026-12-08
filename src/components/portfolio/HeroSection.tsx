@@ -120,8 +120,7 @@ const HeroSection = () => {
               <a
                 key={label}
                 href={href}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 className="w-11 h-11 rounded-xl bg-secondary border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/30 hover:glow-primary transition-all"
                 aria-label={label}
               >

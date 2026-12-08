@@ -25,13 +25,13 @@ VITE_ADMIN_EMAIL=your@email.com
 ```
 
 ### 4. Access Admin Panel
-Navigate to: `http://localhost:5173/admin` (or your domain/admin)
+Navigate to: `http://localhost:8080/admin` (or click the **Admin** button next to Home in the navbar)
 
 ### 5. Test It
 - Go to contact form on portfolio
 - Submit a message
-- Check your admin email for notification
-- Click "Reply" in Admin Panel to send confirmation
+- Check your admin email for notification (if EmailJS is configured) and `/admin` → Messages (with unread badge)
+- Click "Reply" in Admin Panel to send an EmailJS reply or compose directly via your email client
 
 ---
 
@@ -39,12 +39,12 @@ Navigate to: `http://localhost:5173/admin` (or your domain/admin)
 
 | Feature | Tab | Capabilities |
 |---------|-----|--------------|
-| Dashboard | Overview | View stats, recent messages |
-| Projects | Projects | Add/Delete projects with images and links |
-| Skills | Skills | Add skills with proficiency levels |
-| **NEW** | Certifications | Add certifications with issuer and dates |
-| Blog | Blog | Create, publish, draft blog posts |
-| Messages | Messages | View, reply, delete contact messages |
+| Dashboard | Overview | View stats, unread count, recent messages |
+| Projects | Projects | Add, inline edit, feature, delete (with confirmation) |
+| Skills | Skills | Add, inline edit, delete skills with proficiency levels |
+| Certifications | Certifications | Add, inline edit, delete certifications with issuer & credential links |
+| Blog | Blog | Create, inline edit, publish/draft, delete blog posts |
+| Messages | Messages | View with unread badges, reply (EmailJS or mailto), mark read/unread, delete |
 
 ---
 

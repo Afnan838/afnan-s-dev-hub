@@ -17,11 +17,11 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
 
   const goToAdmin = () => {
     setIsOpen(false);
-    navigate(user ? "/admin" : "/login");
+    navigate(user && isAdmin ? "/admin" : "/login");
   };
 
   useEffect(() => {
@@ -53,7 +53,7 @@ const Navbar = () => {
       }`}
     >
       <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2.5 sm:gap-4">
           <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors group">
             <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center group-hover:glow-primary transition-all">
               <Home className="w-4 h-4 text-primary" />
@@ -62,8 +62,17 @@ const Navbar = () => {
               Intro
             </span>
           </button>
+
+          <button
+            onClick={goToAdmin}
+            className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg border border-primary/30 text-primary bg-primary/10 hover:bg-primary/20 hover:glow-primary transition-all"
+            title={user && isAdmin ? "Open Admin Dashboard" : "Admin Sign In"}
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>Admin</span>
+          </button>
           
-          <button onClick={() => scrollTo("#home")} className="flex items-center gap-2 group ml-2 sm:ml-6">
+          <button onClick={() => scrollTo("#home")} className="flex items-center gap-2 group ml-1 sm:ml-4">
             <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center group-hover:glow-primary transition-all">
               <Code2 className="w-5 h-5 text-primary" />
             </div>
@@ -73,7 +82,7 @@ const Navbar = () => {
           </button>
         </div>
 
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-7">
           {navLinks.map((link) => (
             <button
               key={link.href}
@@ -84,11 +93,10 @@ const Navbar = () => {
             </button>
           ))}
           <button
-            onClick={goToAdmin}
-            className="flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg border border-primary/30 text-primary bg-primary/10 hover:bg-primary/20 hover:glow-primary transition-all"
+            onClick={() => navigate("/blog")}
+            className="text-sm text-muted-foreground hover:text-primary transition-colors font-medium"
           >
-            <ShieldCheck className="w-4 h-4" />
-            Admin
+            Blog
           </button>
         </div>
 
@@ -115,6 +123,12 @@ const Navbar = () => {
                   {link.label}
                 </button>
               ))}
+              <button
+                onClick={() => { setIsOpen(false); navigate("/blog"); }}
+                className="text-left text-muted-foreground hover:text-primary transition-colors py-2"
+              >
+                Blog
+              </button>
               <button
                 onClick={goToAdmin}
                 className="flex items-center gap-2 text-primary font-semibold py-2 border-t border-border/50 pt-4"

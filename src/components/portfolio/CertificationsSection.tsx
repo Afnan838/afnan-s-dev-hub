@@ -1,15 +1,27 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { Award } from "lucide-react";
+import { Award, ExternalLink, Calendar } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
-const certifications = [
-  { name: "Python", color: "from-primary to-primary/60" },
-  { name: "Java", color: "from-accent to-accent/60" },
-  { name: "React.js", color: "from-primary to-accent" },
-  { name: "DevOps", color: "from-gold to-gold/60" },
-  { name: "SQL", color: "from-primary/80 to-gold/80" },
-  { name: "C and C++", color: "from-accent/80 to-primary/80" },
-  { name: "Git", color: "from-gold/80 to-accent/80" },
+const fallbackCertifications = [
+  { id: "1", name: "Python", issuer: "Course Certification", issue_date: null, expiry_date: null, credential_id: null, credential_url: null, color: "from-primary to-primary/60" },
+  { id: "2", name: "Java", issuer: "Course Certification", issue_date: null, expiry_date: null, credential_id: null, credential_url: null, color: "from-accent to-accent/60" },
+  { id: "3", name: "React.js", issuer: "Course Certification", issue_date: null, expiry_date: null, credential_id: null, credential_url: null, color: "from-primary to-accent" },
+  { id: "4", name: "DevOps", issuer: "Course Certification", issue_date: null, expiry_date: null, credential_id: null, credential_url: null, color: "from-gold to-gold/60" },
+  { id: "5", name: "SQL", issuer: "Course Certification", issue_date: null, expiry_date: null, credential_id: null, credential_url: null, color: "from-primary/80 to-gold/80" },
+  { id: "6", name: "C and C++", issuer: "Course Certification", issue_date: null, expiry_date: null, credential_id: null, credential_url: null, color: "from-accent/80 to-primary/80" },
+  { id: "7", name: "Git", issuer: "Course Certification", issue_date: null, expiry_date: null, credential_id: null, credential_url: null, color: "from-gold/80 to-accent/80" },
+];
+
+const certGradients = [
+  "from-primary to-primary/60",
+  "from-accent to-accent/60",
+  "from-primary to-accent",
+  "from-gold to-gold/60",
+  "from-primary/80 to-gold/80",
+  "from-accent/80 to-primary/80",
+  "from-gold/80 to-accent/80",
 ];
 
 const languages = [
@@ -21,6 +33,26 @@ const languages = [
 const CertificationsSection = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+  const { data: dbCertifications } = useQuery({
+    queryKey: ["public-certifications"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("certifications")
+        .select("*")
+        .order("display_order")
+        .order("issue_date", { ascending: false });
+      return data;
+    },
+  });
+
+  const certifications =
+    dbCertifications && dbCertifications.length > 0
+      ? dbCertifications.map((cert, idx) => ({
+          ...cert,
+          color: certGradients[idx % certGradients.length],
+        }))
+      : fallbackCertifications;
 
   return (
     <section id="certifications" className="py-24 relative" ref={ref}>
@@ -48,19 +80,45 @@ const CertificationsSection = () => {
             <h3 className="font-display font-semibold text-xl text-foreground mb-6 flex items-center gap-2">
               <Award className="w-5 h-5 text-gold" /> Course Certifications
             </h3>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               {certifications.map((cert, i) => (
                 <motion.div
-                  key={cert.name}
+                  key={cert.id}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={isInView ? { opacity: 1, scale: 1 } : {}}
                   transition={{ duration: 0.4, delay: 0.3 + i * 0.08 }}
-                  className="card-elevated p-4 flex items-center gap-3 hover:border-gold/30 transition-colors group"
+                  className="card-elevated p-4 flex items-start gap-3 hover:border-gold/30 transition-colors group"
                 >
                   <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${cert.color} flex items-center justify-center shrink-0 opacity-80 group-hover:opacity-100 transition-opacity`}>
                     <Award className="w-5 h-5 text-primary-foreground" />
                   </div>
-                  <span className="text-sm font-medium text-foreground">{cert.name}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium text-foreground leading-snug">{cert.name}</div>
+                    {cert.issuer && cert.issuer !== "Course Certification" && (
+                      <div className="text-xs text-muted-foreground mt-0.5 truncate">{cert.issuer}</div>
+                    )}
+                    {cert.issue_date && (
+                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-1">
+                        <Calendar className="w-3 h-3" />
+                        <span>{new Date(cert.issue_date).toLocaleDateString()}</span>
+                      </div>
+                    )}
+                    {cert.credential_id && (
+                      <div className="text-[11px] text-muted-foreground/80 truncate mt-0.5">
+                        ID: {cert.credential_id}
+                      </div>
+                    )}
+                    {cert.credential_url && (
+                      <a
+                        href={cert.credential_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-gold hover:underline mt-1.5 font-medium"
+                      >
+                        Verify <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
                 </motion.div>
               ))}
             </div>

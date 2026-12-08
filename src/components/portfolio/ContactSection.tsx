@@ -32,46 +32,43 @@ const ContactSection = () => {
     // Save message to database
     const { error: dbError } = await supabase.from("contact_messages").insert({ name, email, subject, message });
 
-    // Send admin notification email
-    try {
-      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-      const templateId = import.meta.env.VITE_EMAILJS_ADMIN_TEMPLATE_ID;
-      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-      // Always fall back to hardcoded admin email so you always get notified
-      const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || "afuaduis838@gmail.com";
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+    const templateId = import.meta.env.VITE_EMAILJS_ADMIN_TEMPLATE_ID;
+    const confirmTemplateId = import.meta.env.VITE_EMAILJS_CONFIRM_TEMPLATE_ID;
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+    // Always fall back to hardcoded admin email so you always get notified
+    const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || "afuaduis838@gmail.com";
 
-      if (serviceId && templateId && publicKey) {
-        emailjs.init(publicKey);
+    if (serviceId && publicKey) {
+      emailjs.init(publicKey);
 
-        await emailjs.send(serviceId, templateId, {
-          to_email: adminEmail,
-          from_name: name,
-          from_email: email,
-          subject: subject,
-          message: message,
-        });
+      // Send admin notification email
+      if (templateId) {
+        try {
+          await emailjs.send(serviceId, templateId, {
+            to_email: adminEmail,
+            from_name: name,
+            from_email: email,
+            subject,
+            message,
+          });
+        } catch (err) {
+          console.warn("Admin notification email failed (non-critical):", err);
+        }
       }
-    } catch (err) {
-      console.warn("Admin notification email failed (non-critical):", err);
-    }
 
-    // Send confirmation email to user
-    try {
-      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-      const confirmTemplateId = import.meta.env.VITE_EMAILJS_CONFIRM_TEMPLATE_ID;
-      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
-      if (serviceId && confirmTemplateId && publicKey) {
-        emailjs.init(publicKey);
-
-        await emailjs.send(serviceId, confirmTemplateId, {
-          to_email: email,
-          to_name: name,
-          subject: subject,
-        });
+      // Send confirmation email to user
+      if (confirmTemplateId) {
+        try {
+          await emailjs.send(serviceId, confirmTemplateId, {
+            to_email: email,
+            to_name: name,
+            subject,
+          });
+        } catch (err) {
+          console.warn("Confirmation email failed (non-critical):", err);
+        }
       }
-    } catch (err) {
-      console.warn("Confirmation email failed (non-critical):", err);
     }
 
     setLoading(false);
@@ -127,7 +124,11 @@ const ContactSection = () => {
                   <div>
                     <div className="text-xs text-muted-foreground">{label}</div>
                     {href ? (
-                      <a href={href} target="_blank" rel="noopener noreferrer" className="text-sm text-foreground font-medium hover:text-primary transition-colors">
+                      <a
+                        href={href}
+                        {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        className="text-sm text-foreground font-medium hover:text-primary transition-colors"
+                      >
                         {value}
                       </a>
                     ) : (

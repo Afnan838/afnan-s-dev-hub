@@ -1,6 +1,6 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
-import { ExternalLink, Github, Layers } from "lucide-react";
+import { ExternalLink, Github, Layers, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +15,8 @@ const fallbackProjects = [
     category: "AI/ML",
     live_url: null,
     github_url: "https://github.com/Afnan838",
+    image_url: null,
+    featured: false,
   },
   {
     id: "2",
@@ -24,6 +26,8 @@ const fallbackProjects = [
     category: "AI/ML",
     live_url: null,
     github_url: "https://github.com/Afnan838",
+    image_url: null,
+    featured: false,
   },
   {
     id: "3",
@@ -33,6 +37,8 @@ const fallbackProjects = [
     category: "Full Stack",
     live_url: null,
     github_url: "https://github.com/Afnan838",
+    image_url: null,
+    featured: false,
   },
   {
     id: "4",
@@ -42,6 +48,8 @@ const fallbackProjects = [
     category: "Automation",
     live_url: null,
     github_url: "https://github.com/Afnan838",
+    image_url: null,
+    featured: false,
   },
   {
     id: "5",
@@ -51,6 +59,8 @@ const fallbackProjects = [
     category: "Full Stack",
     live_url: null,
     github_url: "https://github.com/Afnan838",
+    image_url: null,
+    featured: false,
   },
   {
     id: "6",
@@ -60,6 +70,8 @@ const fallbackProjects = [
     category: "Frontend",
     live_url: null,
     github_url: "https://github.com/Afnan838",
+    image_url: null,
+    featured: false,
   },
   {
     id: "7",
@@ -69,6 +81,8 @@ const fallbackProjects = [
     category: "Full Stack",
     live_url: null,
     github_url: "https://github.com/Afnan838/spoken-spoons.git",
+    image_url: null,
+    featured: false,
   },
 ];
 
@@ -144,8 +158,17 @@ const ProjectsSection = () => {
                 className="h-full"
               >
                 <Tilt tiltMaxAngleX={10} tiltMaxAngleY={10} scale={1.02} transitionSpeed={2500} className="card-elevated overflow-hidden group hover:border-primary/30 transition-all h-full flex flex-col">
-                  <div className={`h-40 bg-gradient-to-br ${color} flex items-center justify-center shrink-0`}>
-                    <Layers className="w-12 h-12 text-primary/40 group-hover:text-primary/60 transition-colors" />
+                  <div className={`h-40 bg-gradient-to-br ${color} flex items-center justify-center shrink-0 relative overflow-hidden`}>
+                    {project.image_url ? (
+                      <img src={project.image_url} alt={project.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <Layers className="w-12 h-12 text-primary/40 group-hover:text-primary/60 transition-colors" />
+                    )}
+                    {project.featured && (
+                      <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-full bg-background/85 backdrop-blur-sm text-primary border border-primary/30">
+                        <Star className="w-3 h-3 fill-primary" /> Featured
+                      </span>
+                    )}
                   </div>
                   <div className="p-6 flex flex-col flex-grow">
                   <h3 className="font-display font-semibold text-lg text-foreground mb-2">{project.title}</h3>

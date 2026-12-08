@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowLeft, Loader2 } from "lucide-react";
 
 const LoginPage = () => {
-  const { user, isAdmin, loading: authLoading, signIn } = useAuth();
+  const { user, isAdmin, loading: authLoading, signIn, signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
@@ -19,7 +19,7 @@ const LoginPage = () => {
   // Redirect if already logged in as admin
   useEffect(() => {
     if (!authLoading && user && isAdmin) {
-      navigate("/admin");
+      navigate("/admin", { replace: true });
     }
   }, [user, isAdmin, authLoading, navigate]);
 
@@ -31,20 +31,17 @@ const LoginPage = () => {
     }
 
     setLoading(true);
-    const { error } = await signIn(email, password);
+    const { error } = await signIn(email.trim(), password);
     setLoading(false);
 
     if (error) {
       toast({
         title: "Login failed",
-        description: "Invalid email or password. Please try again.",
+        description: error.message || "Invalid email or password. Please try again.",
         variant: "destructive",
       });
     } else {
-      // Auth hook will check admin role, then redirect
-      setTimeout(() => {
-        navigate("/admin");
-      }, 500);
+      toast({ title: "Signed in!", description: "Verifying admin access..." });
     }
   };
 
@@ -112,6 +109,16 @@ const LoginPage = () => {
               Sign in to manage your portfolio
             </p>
           </div>
+
+          {/* Non-admin signed-in notice */}
+          {user && !isAdmin && (
+            <div className="mb-5 p-3.5 rounded-lg bg-destructive/10 border border-destructive/30 text-sm text-foreground flex items-center justify-between gap-3">
+              <span>Signed in as <strong>{user.email}</strong> without admin access.</span>
+              <Button type="button" size="sm" variant="outline" onClick={signOut}>
+                Sign Out
+              </Button>
+            </div>
+          )}
 
           {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-5">
